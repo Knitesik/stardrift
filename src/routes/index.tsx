@@ -11,11 +11,14 @@ import { Shell, useToday } from "#/components/game/Shell";
 import {
 	addDays,
 	dayNumber,
+	formatNight,
+	latestClosedDate,
 	orbitFor,
 	ROUND_SIZE,
 	SECONDS_PER_PROMPT,
 } from "#/game/engine";
-import { formatKm, TIERS } from "#/game/rarity";
+import { formatKm, formatShare, TIERS, tierForShare } from "#/game/rarity";
+import { getNightRecap, type NightRecap } from "#/game/recap";
 import {
 	type RunProgress,
 	runAltitude,
@@ -32,6 +35,9 @@ export const Route = createFileRoute("/")({
 			description:
 				"Stardrift is a free daily word game. Answer ten prompts a night with anything that fits; the rarer your answer, the higher your ship flies. Play solo, unlimited, or with friends.",
 		}),
+	// last night's answers, rendered on the server; the page works without them
+	loader: () =>
+		getNightRecap({ data: { date: latestClosedDate() } }).catch(() => null),
 	component: Home,
 });
 
@@ -67,7 +73,10 @@ function Home() {
 			<Hero tonight={tonight} />
 			<FlightLog tonight={tonight} today={today} save={save} />
 			<HowToPlay />
+			<LastNight recap={Route.useLoaderData()} />
+			<WaysToPlay />
 			<RaritySpectrum />
+			<Faq />
 		</Shell>
 	);
 }
@@ -469,6 +478,163 @@ function HowToPlay() {
 	);
 }
 
+/* ───────── last night ───────── */
+
+/** Prompts shown from last night: the ones the most players answered. */
+const LAST_NIGHT_SHOWN = 3;
+
+function LastNight({ recap }: { recap: NightRecap | null }) {
+	const shown = (recap?.prompts ?? [])
+		.filter((p) => p.common.length > 0)
+		.sort((a, b) => b.players - a.players)
+		.slice(0, LAST_NIGHT_SHOWN);
+	if (!recap || shown.length === 0) return null;
+	const night = dayNumber(recap.date);
+
+	return (
+		<section aria-labelledby="last-h" className="flex flex-col gap-9 pb-24">
+			<div className="flex flex-wrap items-end justify-between gap-4">
+				<div className="flex max-w-[620px] flex-col gap-3">
+					<p className="font-mono-sd text-xs tracking-[0.26em] text-[var(--sd-gold)] uppercase">
+						{"// Last night’s sky"}
+					</p>
+					<h2
+						id="last-h"
+						className="m-0 font-display text-[44px] leading-tight"
+					>
+						What everyone said
+					</h2>
+					<p className="m-0 text-[15px] leading-relaxed text-[var(--sd-dim)]">
+						Night #{night}, {formatNight(recap.date)}. The obvious answer is
+						always taken by a crowd. The rare ones are where ships reach deep
+						space.
+					</p>
+				</div>
+				<Link
+					to="/night/$date"
+					params={{ date: recap.date }}
+					className="sd-link"
+				>
+					All {recap.prompts.length} prompts <ArrowIcon size={14} />
+				</Link>
+			</div>
+			<ul className="flex flex-wrap gap-5">
+				{shown.map((p) => {
+					const top = p.common[0];
+					const rare = p.rarest[0];
+					return (
+						<li
+							key={p.id}
+							className="sd-panel hud flex min-w-0 flex-[1_1_300px] flex-col gap-5 p-7"
+						>
+							<p className="sd-label">{p.category}</p>
+							<h3 className="m-0 font-display text-2xl leading-snug tracking-[-0.01em]">
+								{p.text}
+							</h3>
+							<dl className="mt-auto grid gap-3 text-[15px]">
+								<AnswerRow label="Most said" answer={top} />
+								{rare && <AnswerRow label="Rarest" answer={rare} />}
+							</dl>
+							<p className="m-0 font-mono-sd text-[11px] tracking-[0.14em] text-[var(--sd-mute)] uppercase">
+								{p.players.toLocaleString("en-US")} players · {p.givenCount}{" "}
+								different answers
+							</p>
+						</li>
+					);
+				})}
+			</ul>
+		</section>
+	);
+}
+
+function AnswerRow({
+	label,
+	answer,
+}: {
+	label: string;
+	answer: { answer: string; share: number };
+}) {
+	const tier = tierForShare(answer.share);
+	return (
+		<div className="flex items-baseline justify-between gap-3 border-t border-white/8 pt-3">
+			<dt className="sd-label">{label}</dt>
+			<dd className="m-0 text-right">
+				<span className="text-[var(--sd-ink-strong)]">{answer.answer}</span>{" "}
+				<span className="text-xs" style={{ color: tier.color }}>
+					{formatShare(answer.share)}
+				</span>
+			</dd>
+		</div>
+	);
+}
+
+/* ───────── ways to play ───────── */
+
+const MODES = [
+	{
+		to: "/daily",
+		color: "var(--sd-gold)",
+		title: "Tonight’s flight",
+		body: `${ROUND_SIZE} prompts, the same for every player in the world, with a new set at midnight your time. Fly every night to build a streak and see where you land on the leaderboard.`,
+		cta: "Fly tonight",
+	},
+	{
+		to: "/unlimited",
+		color: "var(--sd-cyan)",
+		title: "Unlimited",
+		body: "Fresh random prompts every round, as many rounds as you like. Good practice for hunting rare answers, and it never touches your streak.",
+		cta: "Play Unlimited",
+	},
+	{
+		to: "/party",
+		color: "var(--sd-violet)",
+		title: "Party",
+		body: "Play live with friends. Share a short code, answer the same prompts at the same moment, and split the climb with anyone who matches you.",
+		cta: "Start a party",
+	},
+	{
+		to: "/archive",
+		color: "#ff7dc1",
+		title: "Archive",
+		body: "Every night since the first flight stays open, along with what everyone answered once the night is over.",
+		cta: "Browse past nights",
+	},
+] as const;
+
+function WaysToPlay() {
+	return (
+		<section aria-labelledby="modes-h" className="flex flex-col gap-9 pb-24">
+			<div className="flex flex-col gap-3">
+				<p className="font-mono-sd text-xs tracking-[0.26em] text-[var(--sd-gold)] uppercase">
+					{"// Flight modes"}
+				</p>
+				<h2 id="modes-h" className="m-0 font-display text-[44px] leading-tight">
+					Ways to play
+				</h2>
+			</div>
+			<ul className="grid gap-5 sm:grid-cols-2">
+				{MODES.map((m) => (
+					<li
+						key={m.to}
+						className="flex flex-col gap-4 border border-[var(--sd-line)] bg-[rgb(12_14_32/0.6)] p-7 backdrop-blur-sm"
+						style={{ borderLeft: `2px solid ${m.color}` }}
+					>
+						<h3 className="m-0 font-display text-2xl tracking-[-0.01em]">
+							{m.title}
+						</h3>
+						<p className="m-0 text-[15px] leading-relaxed text-[var(--sd-dim)]">
+							{m.body}
+						</p>
+						<Link to={m.to} className="sd-link mt-auto">
+							{m.cta} <ArrowIcon size={14} />
+						</Link>
+					</li>
+				))}
+			</ul>
+		</section>
+	);
+}
+
 /* ───────── rarity spectrum ───────── */
 
 function RaritySpectrum() {
@@ -476,7 +642,7 @@ function RaritySpectrum() {
 	return (
 		<section
 			aria-labelledby="tier-h"
-			className="sd-panel hud mb-28 flex flex-col gap-7 p-6 sm:p-10"
+			className="sd-panel hud mb-24 flex flex-col gap-7 p-6 sm:p-10"
 		>
 			<div className="flex flex-wrap items-end justify-between gap-5">
 				<div className="flex max-w-[560px] flex-col gap-3">
@@ -525,6 +691,67 @@ function RaritySpectrum() {
 				<Link to="/unlimited">unlimited mode</Link>, or{" "}
 				<Link to="/party">start a party with friends</Link>.
 			</p>
+		</section>
+	);
+}
+
+/* ───────── faq ───────── */
+
+const FAQ = [
+	{
+		q: "What is Stardrift?",
+		a: "A free daily word game where there’s no single right answer. Each prompt accepts dozens of valid answers, and you score by thinking of one that few other players did.",
+	},
+	{
+		q: "How is rarity decided?",
+		a: "Every accepted answer is counted. Your answer’s rarity is the share of players who gave the same one, which places it in one of five tiers from Stardust to Supernova.",
+	},
+	{
+		q: "When do new prompts come out?",
+		a: "At midnight in your own time zone. Everyone in the world gets the same prompts for the same calendar day.",
+	},
+	{
+		q: "Do I need an account?",
+		a: "No. You can play as a guest and your progress is kept in your browser. Signing in keeps your streak across devices and puts you on the leaderboard.",
+	},
+	{
+		q: "What if my answer isn’t accepted?",
+		a: "Small typos are forgiven automatically. If an answer isn’t recognised, you can try another spelling or another answer before the timer runs out.",
+	},
+	{
+		q: "Is it really free?",
+		a: "Yes, with no limits on how much you play. A small ad after each flight helps pay for the servers, and supporters play ad-free.",
+	},
+];
+
+function Faq() {
+	return (
+		<section aria-labelledby="faq-h" className="flex flex-col gap-9 pb-28">
+			<div className="flex flex-wrap items-end justify-between gap-4">
+				<div className="flex flex-col gap-3">
+					<p className="font-mono-sd text-xs tracking-[0.26em] text-[var(--sd-gold)] uppercase">
+						{"// Questions"}
+					</p>
+					<h2 id="faq-h" className="m-0 font-display text-[44px] leading-tight">
+						Frequently asked
+					</h2>
+				</div>
+				<Link to="/how-to-play" className="sd-link">
+					Full guide <ArrowIcon size={14} />
+				</Link>
+			</div>
+			<dl className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+				{FAQ.map((f) => (
+					<div key={f.q} className="flex flex-col gap-2">
+						<dt className="font-display text-xl text-[var(--sd-ink-strong)]">
+							{f.q}
+						</dt>
+						<dd className="m-0 text-[15px] leading-relaxed text-[var(--sd-dim)]">
+							{f.a}
+						</dd>
+					</div>
+				))}
+			</dl>
 		</section>
 	);
 }

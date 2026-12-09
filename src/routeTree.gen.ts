@@ -10,19 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdsDottxtRouteImport } from './routes/ads[.]txt'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DailyRouteImport } from './routes/daily'
+import { Route as HowToPlayRouteImport } from './routes/how-to-play'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UnlimitedRouteImport } from './routes/unlimited'
 import { Route as ArchiveIndexRouteImport } from './routes/archive.index'
 import { Route as ArchiveDateRouteImport } from './routes/archive.$date'
+import { Route as NightDateRouteImport } from './routes/night.$date'
 import { Route as PartyIndexRouteImport } from './routes/party.index'
 import { Route as PartyCodeRouteImport } from './routes/party.$code'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -30,6 +35,11 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountRoute = AccountRouteImport.update({
@@ -47,9 +57,19 @@ const AdsDottxtRoute = AdsDottxtRouteImport.update({
   path: '/ads.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DailyRoute = DailyRouteImport.update({
   id: '/daily',
   path: '/daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowToPlayRoute = HowToPlayRouteImport.update({
+  id: '/how-to-play',
+  path: '/how-to-play',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -82,6 +102,11 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UnlimitedRoute = UnlimitedRouteImport.update({
   id: '/unlimited',
   path: '/unlimited',
@@ -95,6 +120,11 @@ const ArchiveIndexRoute = ArchiveIndexRouteImport.update({
 const ArchiveDateRoute = ArchiveDateRouteImport.update({
   id: '/archive/$date',
   path: '/archive/$date',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NightDateRoute = NightDateRouteImport.update({
+  id: '/night/$date',
+  path: '/night/$date',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartyIndexRoute = PartyIndexRouteImport.update({
@@ -115,18 +145,23 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/ads.txt': typeof AdsDottxtRoute
+  '/contact': typeof ContactRoute
   '/daily': typeof DailyRoute
+  '/how-to-play': typeof HowToPlayRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/unlimited': typeof UnlimitedRoute
   '/archive/$date': typeof ArchiveDateRoute
+  '/night/$date': typeof NightDateRoute
   '/party/$code': typeof PartyCodeRoute
   '/archive/': typeof ArchiveIndexRoute
   '/party/': typeof PartyIndexRoute
@@ -134,18 +169,23 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/ads.txt': typeof AdsDottxtRoute
+  '/contact': typeof ContactRoute
   '/daily': typeof DailyRoute
+  '/how-to-play': typeof HowToPlayRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/unlimited': typeof UnlimitedRoute
   '/archive/$date': typeof ArchiveDateRoute
+  '/night/$date': typeof NightDateRoute
   '/party/$code': typeof PartyCodeRoute
   '/archive': typeof ArchiveIndexRoute
   '/party': typeof PartyIndexRoute
@@ -154,18 +194,23 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/ads.txt': typeof AdsDottxtRoute
+  '/contact': typeof ContactRoute
   '/daily': typeof DailyRoute
+  '/how-to-play': typeof HowToPlayRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/unlimited': typeof UnlimitedRoute
   '/archive/$date': typeof ArchiveDateRoute
+  '/night/$date': typeof NightDateRoute
   '/party/$code': typeof PartyCodeRoute
   '/archive/': typeof ArchiveIndexRoute
   '/party/': typeof PartyIndexRoute
@@ -175,18 +220,23 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/account'
     | '/admin'
     | '/ads.txt'
+    | '/contact'
     | '/daily'
+    | '/how-to-play'
     | '/mcp'
     | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/stats'
     | '/support'
+    | '/terms'
     | '/unlimited'
     | '/archive/$date'
+    | '/night/$date'
     | '/party/$code'
     | '/archive/'
     | '/party/'
@@ -194,18 +244,23 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/account'
     | '/admin'
     | '/ads.txt'
+    | '/contact'
     | '/daily'
+    | '/how-to-play'
     | '/mcp'
     | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/stats'
     | '/support'
+    | '/terms'
     | '/unlimited'
     | '/archive/$date'
+    | '/night/$date'
     | '/party/$code'
     | '/archive'
     | '/party'
@@ -213,18 +268,23 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/account'
     | '/admin'
     | '/ads.txt'
+    | '/contact'
     | '/daily'
+    | '/how-to-play'
     | '/mcp'
     | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/stats'
     | '/support'
+    | '/terms'
     | '/unlimited'
     | '/archive/$date'
+    | '/night/$date'
     | '/party/$code'
     | '/archive/'
     | '/party/'
@@ -233,18 +293,23 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
   AdsDottxtRoute: typeof AdsDottxtRoute
+  ContactRoute: typeof ContactRoute
   DailyRoute: typeof DailyRoute
+  HowToPlayRoute: typeof HowToPlayRoute
   McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatsRoute: typeof StatsRoute
   SupportRoute: typeof SupportRoute
+  TermsRoute: typeof TermsRoute
   UnlimitedRoute: typeof UnlimitedRoute
   ArchiveDateRoute: typeof ArchiveDateRoute
+  NightDateRoute: typeof NightDateRoute
   PartyCodeRoute: typeof PartyCodeRoute
   ArchiveIndexRoute: typeof ArchiveIndexRoute
   PartyIndexRoute: typeof PartyIndexRoute
@@ -258,6 +323,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -281,11 +353,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/daily': {
       id: '/daily'
       path: '/daily'
       fullPath: '/daily'
       preLoaderRoute: typeof DailyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-to-play': {
+      id: '/how-to-play'
+      path: '/how-to-play'
+      fullPath: '/how-to-play'
+      preLoaderRoute: typeof HowToPlayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -330,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/unlimited': {
       id: '/unlimited'
       path: '/unlimited'
@@ -349,6 +442,13 @@ declare module '@tanstack/react-router' {
       path: '/archive/$date'
       fullPath: '/archive/$date'
       preLoaderRoute: typeof ArchiveDateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/night/$date': {
+      id: '/night/$date'
+      path: '/night/$date'
+      fullPath: '/night/$date'
+      preLoaderRoute: typeof NightDateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/party/': {
@@ -377,18 +477,23 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
   AdsDottxtRoute: AdsDottxtRoute,
+  ContactRoute: ContactRoute,
   DailyRoute: DailyRoute,
+  HowToPlayRoute: HowToPlayRoute,
   McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatsRoute: StatsRoute,
   SupportRoute: SupportRoute,
+  TermsRoute: TermsRoute,
   UnlimitedRoute: UnlimitedRoute,
   ArchiveDateRoute: ArchiveDateRoute,
+  NightDateRoute: NightDateRoute,
   PartyCodeRoute: PartyCodeRoute,
   ArchiveIndexRoute: ArchiveIndexRoute,
   PartyIndexRoute: PartyIndexRoute,

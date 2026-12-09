@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { Panel, Shell } from "#/components/game/Shell";
+import { ADSENSE_CLIENT } from "#/lib/ads";
 import {
 	absoluteUrl,
 	OG_IMAGE,
@@ -51,6 +52,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			{ property: "og:site_name", content: SITE_NAME },
 			{ property: "og:image", content: absoluteUrl(OG_IMAGE.path) },
 			{ name: "twitter:card", content: "summary_large_image" },
+			// lets AdSense verify the site from the server-rendered HTML; the ad
+			// script itself only loads client-side, for non-supporters
+			...(ADSENSE_CLIENT
+				? [{ name: "google-adsense-account", content: ADSENSE_CLIENT }]
+				: []),
 			{
 				"script:ld+json": {
 					"@context": "https://schema.org",

@@ -1,6 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loading, Shell, useToday } from "#/components/game/Shell";
-import { archiveKeys, dayNumber, ROUND_SIZE } from "#/game/engine";
+import {
+	archiveKeys,
+	dayNumber,
+	latestClosedDate,
+	ROUND_SIZE,
+} from "#/game/engine";
 import { useSave } from "#/game/storage";
 import { seo } from "#/lib/seo";
 
@@ -18,6 +23,7 @@ export const Route = createFileRoute("/archive/")({
 function Archive() {
 	const today = useToday();
 	const save = useSave();
+	const closed = latestClosedDate();
 
 	return (
 		<Shell>
@@ -25,7 +31,9 @@ function Archive() {
 				Past orbits
 			</h1>
 			<p className="mt-2 text-[var(--sd-dim)]">
-				Every night’s sky, kept for late launches.
+				Every night’s sky, kept for late launches. Once a night has ended
+				everywhere in the world, its answers page shows what everyone said: the
+				most common answers, the rarest, and the ones nobody found.
 			</p>
 			{!today || !save ? (
 				<div className="mt-6">
@@ -37,11 +45,11 @@ function Archive() {
 						const result = save.daily[key];
 						const score = result?.marks.filter((m) => m === "hit").length;
 						return (
-							<li key={key}>
+							<li key={key} className="flex gap-2">
 								<Link
 									to="/archive/$date"
 									params={{ date: key }}
-									className="sd-panel flex min-h-14 items-center justify-between px-4 py-3 transition-colors hover:border-[var(--sd-gold)]/50"
+									className="sd-panel flex min-h-14 flex-1 items-center justify-between px-4 py-3 transition-colors hover:border-[var(--sd-gold)]/50"
 								>
 									<span>
 										<span className="font-display text-lg text-[var(--sd-ink)]">
@@ -59,6 +67,16 @@ function Archive() {
 											: "Unplayed"}
 									</span>
 								</Link>
+								{key <= closed && (
+									<Link
+										to="/night/$date"
+										params={{ date: key }}
+										className="sd-panel flex min-h-14 items-center px-4 text-sm text-[var(--sd-dim)] transition-colors hover:border-[var(--sd-gold)]/50 hover:text-[var(--sd-gold)]"
+										aria-label={`Answers for night #${dayNumber(key)}`}
+									>
+										Answers
+									</Link>
+								)}
 							</li>
 						);
 					})}

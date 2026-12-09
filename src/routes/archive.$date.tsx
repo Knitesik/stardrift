@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { CenteredLoading, DailyGame } from "#/components/game/DailyGame";
 import { Panel, Shell, useToday } from "#/components/game/Shell";
-import { dayNumber, EPOCH, isDateKey, latestOpenDate } from "#/game/engine";
+import { dayNumber, EPOCH, formatNight, isDateKey } from "#/game/engine";
 import { seo } from "#/lib/seo";
 
 export const Route = createFileRoute("/archive/$date")({
@@ -13,8 +13,8 @@ export const Route = createFileRoute("/archive/$date")({
 			title: `Night #${dayNumber(params.date)}, ${formatNight(params.date)}`,
 			path: `/archive/${params.date}`,
 			description: `Play Stardrift night #${dayNumber(params.date)} from ${formatNight(params.date)}: a night of prompts where the rarest answers fly highest.`,
-			// a night that hasn't started anywhere yet has nothing to index
-			noindex: params.date > latestOpenDate(),
+			// the game shell itself; /night/$date is the indexable write-up
+			noindex: true,
 		}),
 	component: ArchiveDay,
 	notFoundComponent: () => (
@@ -30,16 +30,6 @@ export const Route = createFileRoute("/archive/$date")({
 		</Shell>
 	),
 });
-
-/** "November 17, 2026" for a yyyy-mm-dd key, independent of the server's zone. */
-function formatNight(dateKey: string) {
-	return new Date(`${dateKey}T12:00:00Z`).toLocaleDateString("en-US", {
-		month: "long",
-		day: "numeric",
-		year: "numeric",
-		timeZone: "UTC",
-	});
-}
 
 function ArchiveDay() {
 	const { date } = Route.useParams();

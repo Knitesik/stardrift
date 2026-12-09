@@ -146,6 +146,15 @@ function Backdrop() {
 	);
 }
 
+const FOOTER_LINKS = [
+	{ to: "/how-to-play", label: "How to play" },
+	{ to: "/about", label: "About" },
+	{ to: "/contact", label: "Contact" },
+	{ to: "/support", label: "Support" },
+	{ to: "/privacy", label: "Privacy" },
+	{ to: "/terms", label: "Terms" },
+] as const;
+
 function Footer() {
 	const today = useToday();
 	return (
@@ -155,13 +164,12 @@ function Footer() {
 					Stardrift
 					{today && ` · Night ${String(dayNumber(today)).padStart(3, "0")}`}
 				</span>
-				<span className="flex items-center gap-5">
-					<Link to="/support" className="hover:text-[var(--sd-gold)]">
-						Support
-					</Link>
-					<Link to="/privacy" className="hover:text-[var(--sd-gold)]">
-						Privacy
-					</Link>
+				<span className="flex flex-wrap items-center gap-x-5 gap-y-3">
+					{FOOTER_LINKS.map((l) => (
+						<Link key={l.to} to={l.to} className="hover:text-[var(--sd-gold)]">
+							{l.label}
+						</Link>
+					))}
 					<span className="flex items-center gap-2">
 						<span className="sd-live-dot text-[var(--sd-cyan)]" />
 						New sky at nightfall

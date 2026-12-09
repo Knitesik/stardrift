@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { archiveKeys, latestOpenDate } from "#/game/engine";
+import { archiveKeys, latestClosedDate, latestOpenDate } from "#/game/engine";
 import { absoluteUrl } from "#/lib/seo";
 
 interface Entry {
@@ -16,16 +16,20 @@ function sitemap() {
 		{ path: "/daily", lastmod: today, changefreq: "daily", priority: 0.9 },
 		{ path: "/unlimited", changefreq: "monthly", priority: 0.7 },
 		{ path: "/party", changefreq: "monthly", priority: 0.7 },
+		{ path: "/how-to-play", changefreq: "monthly", priority: 0.8 },
 		{ path: "/archive", lastmod: today, changefreq: "daily", priority: 0.6 },
+		{ path: "/about", changefreq: "monthly", priority: 0.5 },
+		{ path: "/contact", changefreq: "monthly", priority: 0.3 },
 		{ path: "/support", changefreq: "monthly", priority: 0.3 },
 		{ path: "/privacy", changefreq: "monthly", priority: 0.1 },
-		// a night's prompts never change once it has opened
-		...archiveKeys(today).map(
+		{ path: "/terms", changefreq: "monthly", priority: 0.1 },
+		// each finished night's answers page; the playable /archive/$date
+		// shells stay out, since they're the same game on every date
+		...archiveKeys(latestClosedDate()).map(
 			(date): Entry => ({
-				path: `/archive/${date}`,
-				lastmod: date,
-				changefreq: date === today ? "daily" : "never",
-				priority: 0.4,
+				path: `/night/${date}`,
+				changefreq: "weekly",
+				priority: 0.5,
 			}),
 		),
 	];

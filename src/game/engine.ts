@@ -66,6 +66,24 @@ export function latestOpenDate() {
 	return new Date(Date.now() + 14 * 3_600_000).toISOString().slice(0, 10);
 }
 
+/** "November 17, 2026" for a yyyy-mm-dd key, independent of the server's zone. */
+export function formatNight(dateKey: string) {
+	return new Date(`${dateKey}T12:00:00Z`).toLocaleDateString("en-US", {
+		month: "long",
+		day: "numeric",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+}
+
+/**
+ * The newest date that has ended everywhere on Earth (UTC−12), so its
+ * answers can be shown without spoiling anyone's night.
+ */
+export function latestClosedDate() {
+	return new Date(Date.now() - 36 * 3_600_000).toISOString().slice(0, 10);
+}
+
 /** Every daily key from EPOCH up to and including `today`, newest first. */
 export function archiveKeys(today: string) {
 	const keys: string[] = [];
